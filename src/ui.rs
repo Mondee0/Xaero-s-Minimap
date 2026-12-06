@@ -4,9 +4,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{LazyLock, Mutex};
 use std::time::{Duration, Instant};
 
-use weft_sdk::{
-    Arg, ClientView, Output, Registry, S, TextOut, abi, client::Client, hud_anchor,
-};
+use weft_sdk::{Arg, ClientView, Output, Registry, S, TextOut, abi, client::Client, hud_anchor};
 
 use crate::palette;
 use crate::{map, settings, state, waypoints};
@@ -73,9 +71,7 @@ fn draw_minimap(ui: &mut weft_sdk::Ui) {
     let px = state::map_image();
     let snap = state::snapshot();
     let enlarged = state::ENLARGE_HELD.load(Ordering::Relaxed);
-    let cell = (settings::minimap_cell(snap.window_h, snap.gui_scale)
-        * if enlarged { 1.3 } else { 1.0 })
-        .max(0.35);
+    let cell = (settings::minimap_cell(snap.window_h, snap.gui_scale) * if enlarged { 1.3 } else { 1.0 }).max(0.35);
     // No gap inside the grid: a gap between rows would stretch the map and
     // leave visible stripes between the cells.
     ui.column(S::column(), |ui| {
@@ -90,10 +86,7 @@ fn draw_minimap(ui: &mut weft_sdk::Ui) {
         });
         ui.column(S::column().gap(3.0).pad(2.0), |ui| {
             if settings::COORDS.get() {
-                ui.text_bind_styled(
-                    S::column().class("minimap_coords").scale(0.9).no_wrap(),
-                    coord_line,
-                );
+                ui.text_bind_styled(S::column().class("minimap_coords").scale(0.9).no_wrap(), coord_line);
             }
             if settings::SHOW_DIMENSION.get() || settings::SHOW_FACING.get() || settings::SHOW_TIME.get() {
                 ui.text_bind_styled(S::column().class("minimap_coords").no_wrap(), info_line);
@@ -116,13 +109,7 @@ fn minimap_hud(r: &mut Registry) {
                 draw_minimap(ui);
             }
         })
-        .rebuild_when(move |_| {
-            if settings::LOCATION.get() == id {
-                state::MAP_REV.load(Ordering::Relaxed)
-            } else {
-                0
-            }
-        });
+        .rebuild_when(move |_| if settings::LOCATION.get() == id { state::MAP_REV.load(Ordering::Relaxed) } else { 0 });
     }
 }
 
@@ -147,13 +134,11 @@ fn big_map_hud(r: &mut Registry) {
             ui.image(&name, w, h);
         });
     })
-    .rebuild_when(|_| {
-        if state::BIG_OPEN.load(Ordering::Relaxed) {
-            state::BIG_REV.load(Ordering::Relaxed).wrapping_add(1)
-        } else {
-            0
-        }
-    });
+    .rebuild_when(
+        |_| {
+            if state::BIG_OPEN.load(Ordering::Relaxed) { state::BIG_REV.load(Ordering::Relaxed).wrapping_add(1) } else { 0 }
+        },
+    );
 }
 
 fn toggle_button(ui: &mut weft_sdk::Ui, key: &str, value: fn() -> bool, setter: fn(bool)) {
@@ -167,18 +152,13 @@ fn settings_screen(r: &mut Registry) {
     r.menu(&state::SETTINGS_SCREEN)
         .screen(|ui| {
             ui.panel("panel", S::column().pad(8.0).gap(3.0).min_w(270.0), |ui| {
-                ui.text_styled(
-                    S::column().class("title").scale(2.0),
-                    "minimap.settings.title",
-                    &[],
-                );
+                ui.text_styled(S::column().class("title").scale(2.0), "minimap.settings.title", &[]);
                 toggle_button(ui, "minimap.settings.enabled", || settings::ENABLED.get(), |v| settings::ENABLED.set(v));
                 ui.button("minimap.settings.cycle_size", S::default(), |_| {
                     settings::SIZE.set((settings::SIZE.get() + 1) % 3);
                 });
                 ui.text_bind(|_, out| {
-                    out.text(["minimap.size.small", "minimap.size.medium", "minimap.size.large"]
-                        [settings::SIZE.get() as usize % 3]);
+                    out.text(["minimap.size.small", "minimap.size.medium", "minimap.size.large"][settings::SIZE.get() as usize % 3]);
                 });
                 ui.button("minimap.settings.cycle_shape", S::default(), |_| {
                     settings::SHAPE.set((settings::SHAPE.get() + 1) % 2);
@@ -191,20 +171,12 @@ fn settings_screen(r: &mut Registry) {
                 });
                 ui.text_bind(|_, out| {
                     out.set(
-                        [
-                            "minimap.location.tl",
-                            "minimap.location.tr",
-                            "minimap.location.bl",
-                            "minimap.location.br",
-                        ][settings::LOCATION.get() as usize % 4],
+                        ["minimap.location.tl", "minimap.location.tr", "minimap.location.bl", "minimap.location.br"]
+                            [settings::LOCATION.get() as usize % 4],
                         &[],
                     );
                 });
-                ui.slider(
-                    S::column().w(200.0).h(16.0),
-                    |_| settings::MAP_SCALE.get() as f32,
-                    |_, v| settings::MAP_SCALE.set(v as f64),
-                );
+                ui.slider(S::column().w(200.0).h(16.0), |_| settings::MAP_SCALE.get() as f32, |_, v| settings::MAP_SCALE.set(v as f64));
                 ui.text_bind(|_, out| out.text(&format!("Map size: {:.0}%", settings::MAP_SCALE.get() * 100.0)));
                 ui.slider(
                     S::column().w(200.0).h(16.0),
@@ -239,11 +211,7 @@ fn waypoint_screen(r: &mut Registry) {
     r.menu(&state::WAYPOINT_SCREEN)
         .screen(|ui| {
             ui.panel("panel", S::column().pad(8.0).gap(2.0).min_w(340.0).scroll(), |ui| {
-                ui.text_styled(
-                    S::column().class("title").scale(2.0),
-                    "minimap.waypoints.title",
-                    &[],
-                );
+                ui.text_styled(S::column().class("title").scale(2.0), "minimap.waypoints.title", &[]);
                 ui.input("", 32, S::column().w(220.0), |_, text| {
                     waypoints::EDITOR.lock().unwrap().name = text.to_string();
                 });
@@ -251,13 +219,7 @@ fn waypoint_screen(r: &mut Registry) {
                     ui.button("minimap.waypoints.add", S::default(), |_| {
                         let s = state::snapshot();
                         let name = waypoints::EDITOR.lock().unwrap().name.clone();
-                        waypoints::add(
-                            &name,
-                            s.x.floor() as i32,
-                            s.y.floor() as i32,
-                            s.z.floor() as i32,
-                            weft_sdk::dimension_key(s.dim),
-                        );
+                        waypoints::add(&name, s.x.floor() as i32, s.y.floor() as i32, s.z.floor() as i32, weft_sdk::dimension_key(s.dim));
                     });
                     ui.button("minimap.waypoints.rename", S::default(), |_| {
                         let (i, name) = {
@@ -334,13 +296,7 @@ fn keys(r: &mut Registry) {
     r.key(&state::ENLARGE, "X");
     r.key(&state::QUICK_WAYPOINT, "N").on_client(|_| {
         let s = state::snapshot();
-        waypoints::add(
-            "Quick",
-            s.x.floor() as i32,
-            s.y.floor() as i32,
-            s.z.floor() as i32,
-            weft_sdk::dimension_key(s.dim),
-        );
+        waypoints::add("Quick", s.x.floor() as i32, s.y.floor() as i32, s.z.floor() as i32, weft_sdk::dimension_key(s.dim));
     });
     r.key(&state::GRID_KEY, "G").on_client(|_| {
         settings::SHOW_GRID.set(!settings::SHOW_GRID.get());

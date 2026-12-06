@@ -74,10 +74,7 @@ fn save() {
             text.push('|');
         }
         escape(&wp.name, &mut text);
-        text.push_str(&format!(
-            ";{};{};{};{};{}",
-            wp.x, wp.y, wp.z, wp.color, wp.dim
-        ));
+        text.push_str(&format!(";{};{};{};{};{}", wp.x, wp.y, wp.z, wp.color, wp.dim));
     }
     WAYPOINTS.set(&text);
 }
@@ -124,11 +121,7 @@ pub fn all() -> Vec<Waypoint> {
 pub fn add(name: &str, x: i32, y: i32, z: i32, dim: u64) {
     ensure_loaded();
     let color = WAYPOINT_COLORS[LIST.read().unwrap().len() % WAYPOINT_COLORS.len()];
-    let name = if name.trim().is_empty() {
-        "Waypoint".to_string()
-    } else {
-        name.trim().to_string()
-    };
+    let name = if name.trim().is_empty() { "Waypoint".to_string() } else { name.trim().to_string() };
     let mut list = LIST.write().unwrap();
     // Keep the text setting small even after many deaths / quick waypoints.
     if list.len() >= 64 {
@@ -159,7 +152,10 @@ pub fn recolor(index: usize) {
     ensure_loaded();
     let mut list = LIST.write().unwrap();
     if let Some(w) = list.get_mut(index) {
-        let pos = WAYPOINT_COLORS.iter().position(|c| *c == w.color).unwrap_or(0);
+        let pos = WAYPOINT_COLORS
+            .iter()
+            .position(|c| *c == w.color)
+            .unwrap_or(0);
         w.color = WAYPOINT_COLORS[(pos + 1) % WAYPOINT_COLORS.len()];
     }
     drop(list);

@@ -38,10 +38,8 @@ pub static RADAR_KEY: Key = Key::named("radar");
 pub static WAYPOINTS_KEY: Key = Key::named("waypoints_on_map");
 pub static CAVE_KEY: Key = Key::named("cave_mode");
 
-pub static MAP: LazyLock<RwLock<Arc<Vec<u8>>>> =
-    LazyLock::new(|| RwLock::new(blank(GRID * GRID)));
-pub static BIG_PIXELS: LazyLock<RwLock<Arc<Vec<u8>>>> =
-    LazyLock::new(|| RwLock::new(blank(BIG_W * BIG_H)));
+pub static MAP: LazyLock<RwLock<Arc<Vec<u8>>>> = LazyLock::new(|| RwLock::new(blank(GRID * GRID)));
+pub static BIG_PIXELS: LazyLock<RwLock<Arc<Vec<u8>>>> = LazyLock::new(|| RwLock::new(blank(BIG_W * BIG_H)));
 pub static MAP_REV: AtomicU64 = AtomicU64::new(0);
 pub static BIG_REV: AtomicU64 = AtomicU64::new(0);
 pub static BIG_OPEN: AtomicBool = AtomicBool::new(false);

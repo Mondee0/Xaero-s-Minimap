@@ -46,7 +46,8 @@ pub fn register(r: &mut Registry) {
     r.config(&ENABLED).bool(true);
     r.config(&SIZE).choice(1, &["Small", "Medium", "Large"]);
     r.config(&SHAPE).choice(1, &["Square", "Circle"]);
-    r.config(&LOCATION).choice(1, &["Top-left", "Top-right", "Bottom-left", "Bottom-right"]);
+    r.config(&LOCATION)
+        .choice(1, &["Top-left", "Top-right", "Bottom-left", "Bottom-right"]);
     r.config(&MAP_SCALE).float(0.85, 0.4, 1.4).step(0.05);
     r.config(&ZOOM).float(0.8, 0.4, 8.0).step(0.1);
     r.config(&LOCK_NORTH).bool(false);

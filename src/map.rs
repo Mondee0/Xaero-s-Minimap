@@ -10,14 +10,12 @@ use weft_sdk::{Block, Client, abi::BlockPos, block_of};
 
 use crate::icons::{self, ICON_SIZE};
 use crate::palette::{
-    self, B_GRASS, B_LEAVES_LIGHT, B_SNOW, B_WATER, P_ARROW, P_FRAME_DARK, P_FRAME_LIGHT,
-    P_FRAME_OUTER, P_HOSTILE, P_ITEM, P_PASSIVE, P_SPR_DARK, P_TRANSPARENT,
-    P_UNDISCOVERED, P_WHITE, SHADE_DARK, SHADE_LIGHT, SHADE_NORMAL,
+    self, B_GRASS, B_LEAVES_LIGHT, B_SNOW, B_WATER, P_ARROW, P_FRAME_DARK, P_FRAME_LIGHT, P_FRAME_OUTER, P_HOSTILE, P_ITEM, P_PASSIVE,
+    P_SPR_DARK, P_TRANSPARENT, P_UNDISCOVERED, P_WHITE, SHADE_DARK, SHADE_LIGHT, SHADE_NORMAL,
 };
 use crate::{settings, state, waypoints};
 
-static COLOR_CACHE: LazyLock<RwLock<HashMap<u32, Option<u8>>>> =
-    LazyLock::new(|| RwLock::new(HashMap::new()));
+static COLOR_CACHE: LazyLock<RwLock<HashMap<u32, Option<u8>>>> = LazyLock::new(|| RwLock::new(HashMap::new()));
 static WATER: Block = Block::named("base:water");
 
 fn color_of(state_id: u32) -> Option<u8> {
@@ -51,7 +49,9 @@ fn top_block(c: &Client, x: i32, z: i32, ceiling: i32, floor: i32, step: i32) ->
                     let mut top = (y + step).min(ceiling);
                     while found + 1 <= top {
                         let mid = (found + top + 1) / 2;
-                        if c.block(BlockPos::new(x, mid, z)).is_some_and(|s| color_of(s).is_some()) {
+                        if c.block(BlockPos::new(x, mid, z))
+                            .is_some_and(|s| color_of(s).is_some())
+                        {
                             found = mid;
                         } else {
                             top = mid - 1;
@@ -87,23 +87,23 @@ impl Grid {
     fn new(w: usize, h: usize, x0: usize, y0: usize, iw: usize, ih: usize) -> Self {
         let n = w * h;
         Grid {
-            w, h,
+            w,
+            h,
             px: vec![P_TRANSPARENT; n],
             height: vec![i32::MIN; n],
             base: vec![0; n],
             wx: vec![0; n],
             wz: vec![0; n],
             mask: vec![false; n],
-            x0, y0, iw, ih,
+            x0,
+            y0,
+            iw,
+            ih,
         }
     }
 
     fn index(&self, x: isize, y: isize) -> Option<usize> {
-        if x < 0 || y < 0 || x >= self.w as isize || y >= self.h as isize {
-            None
-        } else {
-            Some(y as usize * self.w + x as usize)
-        }
+        if x < 0 || y < 0 || x >= self.w as isize || y >= self.h as isize { None } else { Some(y as usize * self.w + x as usize) }
     }
 
     fn set(&mut self, x: isize, y: isize, color: u8) {
@@ -121,18 +121,7 @@ impl Grid {
     }
 }
 
-fn sample_terrain(
-    g: &mut Grid,
-    c: &Client,
-    cx: f64,
-    cz: f64,
-    py: i32,
-    zoom: f64,
-    facing: f64,
-    depth: i32,
-    cave: bool,
-    step: i32,
-) {
+fn sample_terrain(g: &mut Grid, c: &Client, cx: f64, cz: f64, py: i32, zoom: f64, facing: f64, depth: i32, cave: bool, step: i32) {
     let (sin, cos) = facing.sin_cos();
     let hw = g.iw as f64 / 2.0;
     let hh = g.ih as f64 / 2.0;
@@ -201,10 +190,8 @@ fn shade_terrain(g: &mut Grid, circle: bool, light: f32) {
                 // Compare with the neighbours up and left: a cell lower than
                 // its neighbour is in shadow, a higher one catches the light.
                 let h = g.height[i];
-                let higher = (col > 0 && g.height[i - 1] > h)
-                    || (row > 0 && g.height[i - g.w] > h);
-                let lower = (col + 1 < g.iw && g.height[i + 1] < h)
-                    || (row + 1 < g.ih && g.height[i + g.w] < h);
+                let higher = (col > 0 && g.height[i - 1] > h) || (row > 0 && g.height[i - g.w] > h);
+                let lower = (col + 1 < g.iw && g.height[i + 1] < h) || (row + 1 < g.ih && g.height[i + g.w] < h);
                 if higher {
                     SHADE_DARK
                 } else if lower {
@@ -215,8 +202,7 @@ fn shade_terrain(g: &mut Grid, circle: bool, light: f32) {
             };
             // A little texture on grass and leaves, without making confetti.
             if (B_GRASS..=B_LEAVES_LIGHT).contains(&g.base[i]) || g.base[i] == B_SNOW {
-                let h = (g.wx[i] as u32).wrapping_mul(73856093)
-                    ^ (g.wz[i] as u32).wrapping_mul(19349663);
+                let h = (g.wx[i] as u32).wrapping_mul(73856093) ^ (g.wz[i] as u32).wrapping_mul(19349663);
                 if h % 5 == 0 && shade < SHADE_LIGHT {
                     shade += 1;
                 }
@@ -251,11 +237,7 @@ fn draw_frame(g: &mut Grid, circle: bool) {
             }
         }
     } else {
-        let rings = [
-            (1isize, P_FRAME_DARK),
-            (2isize, P_FRAME_LIGHT),
-            (3isize, P_FRAME_OUTER),
-        ];
+        let rings = [(1isize, P_FRAME_DARK), (2isize, P_FRAME_LIGHT), (3isize, P_FRAME_OUTER)];
         for (n, color) in rings {
             let l = g.x0 as isize - n;
             let r = (g.x0 + g.iw) as isize - 1 + n;
@@ -298,11 +280,9 @@ fn project(g: &Grid, cx: f64, cz: f64, facing: f64, wx: i32, wz: i32) -> Option<
 
 fn sprite_color(ch: char) -> Option<u8> {
     use crate::palette::{
-        P_SPR_BROWN, P_SPR_BROWN_DARK, P_SPR_BRICK, P_SPR_BRICK_DARK, P_SPR_DARK,
-        P_SPR_EYE_RED, P_SPR_EYE_RED_DARK, P_SPR_GRAY, P_SPR_GRAY_DARK, P_SPR_GREEN,
-        P_SPR_GREEN_DARK, P_SPR_GREEN_LIGHT, P_SPR_LIGHT_GRAY, P_SPR_ORANGE, P_SPR_PINK,
-        P_SPR_PINK_DARK, P_SPR_SNOUT, P_SPR_SNOUT_DARK, P_SPR_TAN, P_SPR_TAN_DARK,
-        P_SPR_TAN_LIGHT, P_SPR_WHITE, P_SPR_YELLOW,
+        P_SPR_BRICK, P_SPR_BRICK_DARK, P_SPR_BROWN, P_SPR_BROWN_DARK, P_SPR_DARK, P_SPR_EYE_RED, P_SPR_EYE_RED_DARK, P_SPR_GRAY,
+        P_SPR_GRAY_DARK, P_SPR_GREEN, P_SPR_GREEN_DARK, P_SPR_GREEN_LIGHT, P_SPR_LIGHT_GRAY, P_SPR_ORANGE, P_SPR_PINK, P_SPR_PINK_DARK,
+        P_SPR_SNOUT, P_SPR_SNOUT_DARK, P_SPR_TAN, P_SPR_TAN_DARK, P_SPR_TAN_LIGHT, P_SPR_WHITE, P_SPR_YELLOW,
     };
     Some(match ch {
         'd' | 'k' => P_SPR_DARK,
@@ -336,51 +316,159 @@ fn sprite_color(ch: char) -> Option<u8> {
 
 /// 12x12 pixel-art faces, colored to match the mob portraits used by Xaero's radar.
 const SPRITES: &[(&str, &[&str])] = &[
-    ("creeper", &[
-        "..GGiiiiGG..", ".GiiiiiiiiG.", "GiiiiiiiiiiG", "GiiigggiiiiG",
-        "GiiigggiiiiG", "GiiiiiiiiiiG", "GikiiiiikiiG", "GikiiiiikiiG",
-        "GiiiiiiiiiiG", ".GikkkkkkiG.", "..GGkkkkGG..", "...GGGGGG...",
-    ]),
-    ("zombie", &[
-        "..GGiiiiGG..", ".GiiiiiiiiG.", "GiiiiiiiiiiG", "GiiiiiiiiiiG",
-        "GiiigggiiiiG", "GiiigggiiiiG", "GiiiigiiiiiG", "GikiiiiikiiG",
-        "GikiiiiikiiG", "GiiiiiiiiiiG", ".GikkkkkkiG.", "..GGkkkkGG..",
-    ]),
-    ("skeleton", &[
-        "..aaaaaaaa..", ".aaaaaaaaaa.", "aaaaaaaaaaaa", "aaAAaaaaAAaa",
-        "aaAAaaaaAAaa", "aaaaaaaaaaaa", "aaaAAAAAAaaa", "aaaAvvvvAaaa",
-        "aaaAAAAAAaaa", "aaaaaaaaaaaa", ".aaAAAAAAaa.", "..aaAAAAaa..",
-    ]),
-    ("spider", &[
-        "mmmmmmmmmmmm", "mMMmmmmmmMMm", "mmMMmmmmMMmm", "mmmmmmmmmmmm",
-        "mmrmmmmmrmmm", "mmRrmmmRrmmm", "mmmmmmmmmmmm", "mmrmmmmmrmmm",
-        "mmRrmmmRrmmm", "mmmMMMMMMmmm", "mMMmmmmmmMMm", "mmmmmmmmmmmm",
-    ]),
-    ("pig", &[
-        ".pppppppppp.", "pppppppppppp", "pppppppppppp", "pkppppppppkp",
-        "pwppppppppwp", "pppppppppppp", "pppPPPPPPppp", "ppPssssssPpp",
-        "ppPssssssPpp", "pppPSSSSPppp", "pppppppppppp", ".pppppppppp.",
-    ]),
-    ("sheep", &[
-        ".hhhhhhhhhh.", "hhhthhhhthhh", "hhttthhttthh", "hkwttttttwkh",
-        "hkwttttttwkh", "hhttthhttthh", "hhhthhhhthhh", "hhhhhhhhhhhh",
-        "hhhhtttthhhh", "hhhssssshhhh", "hhhSSSSShhhh", "..hhhhhhhh..",
-    ]),
-    ("cow", &[
-        "..BBBBBBBB..", ".BbwwwwwwbB.", "BbwwwwwwwwbB", "BwkwAwwAkwkB",
-        "BwkwAwwAkwkB", "BwwwAAAAwwwB", "BwwsssssswwB", "BwwsssssswwB",
-        "BwwwSSSSwwwB", ".BwwwwwwwwB.", "..BBBBBBBB..", "...BBBBBB...",
-    ]),
-    ("chicken", &[
-        "..wwwwwwww..", ".wwwwwwwwww.", "wwwyywwyywww", "wwwyywwyywww",
-        "wwwwwwwwwwww", "wwwwwwwwwwww", "wwwyywwyywww", "wwwwwwwwwwww",
-        "..wwwwwwww..", "...wwwwww...", "....oooo....", "...oooooo...",
-    ]),
-    ("player", &[
-        "..bbbbbbbb..", ".bbttttttbb.", "bbtthhtthhbb", "bkwttttttwkb",
-        "bkwttttttwkb", "bbtthhtthhbb", ".bbttttttbb.", "..bbbbbbbb..",
-        "...bTTTTb...", "...bTTTTb...", "..bbTTTTbb..", "..bbbbbbbb..",
-    ]),
+    (
+        "creeper",
+        &[
+            "..GGiiiiGG..",
+            ".GiiiiiiiiG.",
+            "GiiiiiiiiiiG",
+            "GiiigggiiiiG",
+            "GiiigggiiiiG",
+            "GiiiiiiiiiiG",
+            "GikiiiiikiiG",
+            "GikiiiiikiiG",
+            "GiiiiiiiiiiG",
+            ".GikkkkkkiG.",
+            "..GGkkkkGG..",
+            "...GGGGGG...",
+        ],
+    ),
+    (
+        "zombie",
+        &[
+            "..GGiiiiGG..",
+            ".GiiiiiiiiG.",
+            "GiiiiiiiiiiG",
+            "GiiiiiiiiiiG",
+            "GiiigggiiiiG",
+            "GiiigggiiiiG",
+            "GiiiigiiiiiG",
+            "GikiiiiikiiG",
+            "GikiiiiikiiG",
+            "GiiiiiiiiiiG",
+            ".GikkkkkkiG.",
+            "..GGkkkkGG..",
+        ],
+    ),
+    (
+        "skeleton",
+        &[
+            "..aaaaaaaa..",
+            ".aaaaaaaaaa.",
+            "aaaaaaaaaaaa",
+            "aaAAaaaaAAaa",
+            "aaAAaaaaAAaa",
+            "aaaaaaaaaaaa",
+            "aaaAAAAAAaaa",
+            "aaaAvvvvAaaa",
+            "aaaAAAAAAaaa",
+            "aaaaaaaaaaaa",
+            ".aaAAAAAAaa.",
+            "..aaAAAAaa..",
+        ],
+    ),
+    (
+        "spider",
+        &[
+            "mmmmmmmmmmmm",
+            "mMMmmmmmmMMm",
+            "mmMMmmmmMMmm",
+            "mmmmmmmmmmmm",
+            "mmrmmmmmrmmm",
+            "mmRrmmmRrmmm",
+            "mmmmmmmmmmmm",
+            "mmrmmmmmrmmm",
+            "mmRrmmmRrmmm",
+            "mmmMMMMMMmmm",
+            "mMMmmmmmmMMm",
+            "mmmmmmmmmmmm",
+        ],
+    ),
+    (
+        "pig",
+        &[
+            ".pppppppppp.",
+            "pppppppppppp",
+            "pppppppppppp",
+            "pkppppppppkp",
+            "pwppppppppwp",
+            "pppppppppppp",
+            "pppPPPPPPppp",
+            "ppPssssssPpp",
+            "ppPssssssPpp",
+            "pppPSSSSPppp",
+            "pppppppppppp",
+            ".pppppppppp.",
+        ],
+    ),
+    (
+        "sheep",
+        &[
+            ".hhhhhhhhhh.",
+            "hhhthhhhthhh",
+            "hhttthhttthh",
+            "hkwttttttwkh",
+            "hkwttttttwkh",
+            "hhttthhttthh",
+            "hhhthhhhthhh",
+            "hhhhhhhhhhhh",
+            "hhhhtttthhhh",
+            "hhhssssshhhh",
+            "hhhSSSSShhhh",
+            "..hhhhhhhh..",
+        ],
+    ),
+    (
+        "cow",
+        &[
+            "..BBBBBBBB..",
+            ".BbwwwwwwbB.",
+            "BbwwwwwwwwbB",
+            "BwkwAwwAkwkB",
+            "BwkwAwwAkwkB",
+            "BwwwAAAAwwwB",
+            "BwwsssssswwB",
+            "BwwsssssswwB",
+            "BwwwSSSSwwwB",
+            ".BwwwwwwwwB.",
+            "..BBBBBBBB..",
+            "...BBBBBB...",
+        ],
+    ),
+    (
+        "chicken",
+        &[
+            "..wwwwwwww..",
+            ".wwwwwwwwww.",
+            "wwwyywwyywww",
+            "wwwyywwyywww",
+            "wwwwwwwwwwww",
+            "wwwwwwwwwwww",
+            "wwwyywwyywww",
+            "wwwwwwwwwwww",
+            "..wwwwwwww..",
+            "...wwwwww...",
+            "....oooo....",
+            "...oooooo...",
+        ],
+    ),
+    (
+        "player",
+        &[
+            "..bbbbbbbb..",
+            ".bbttttttbb.",
+            "bbtthhtthhbb",
+            "bkwttttttwkb",
+            "bkwttttttwkb",
+            "bbtthhtthhbb",
+            ".bbttttttbb.",
+            "..bbbbbbbb..",
+            "...bTTTTb...",
+            "...bTTTTb...",
+            "..bbTTTTbb..",
+            "..bbbbbbbb..",
+        ],
+    ),
 ];
 
 fn stamp(g: &mut Grid, cx: isize, cy: isize, glyph: &[&str], raw: bool) {
@@ -441,7 +529,10 @@ fn draw_entities(g: &mut Grid, c: &Client, cx: f64, cz: f64, facing: f64, player
             }
         } else if name.contains("item") {
             g.set(col, row, P_ITEM);
-        } else if ["zombie", "skeleton", "spider", "creeper"].iter().any(|m| name.contains(m)) {
+        } else if ["zombie", "skeleton", "spider", "creeper"]
+            .iter()
+            .any(|m| name.contains(m))
+        {
             g.set(col, row, P_HOSTILE);
         } else {
             g.set(col, row, P_PASSIVE);
@@ -465,16 +556,7 @@ fn draw_waypoints(g: &mut Grid, cx: f64, cz: f64, facing: f64, _dim: u64) {
 }
 
 /// A plain red arrowhead with a darker red rim, like Xaero's player marker.
-const ARROW: [&str; 8] = [
-    "....e....",
-    "...exe...",
-    "..exxxe..",
-    ".exxxxxe.",
-    "exxxxxxxe",
-    "eaxxxxxae",
-    ".eaaxxaae",
-    "..eeeeee.",
-];
+const ARROW: [&str; 8] = ["....e....", "...exe...", "..exxxe..", ".exxxxxe.", "exxxxxxxe", "eaxxxxxae", ".eaaxxaae", "..eeeeee."];
 
 fn draw_player(g: &mut Grid, angle: f64) {
     let cx = (g.x0 + g.iw / 2) as isize;
@@ -535,13 +617,18 @@ pub fn build_minimap(c: &Client) {
     let dim = weft_sdk::dimension_key(st.dim);
     let facing = if settings::LOCK_NORTH.get() { 0.0 } else { -st.yaw as f64 };
     let circle = settings::SHAPE.get() == 1;
-    let mut g = Grid::new(
-        state::GRID, state::GRID,
-        state::MARGIN, state::MARGIN, state::INNER, state::INNER,
-    );
+    let mut g = Grid::new(state::GRID, state::GRID, state::MARGIN, state::MARGIN, state::INNER, state::INNER);
     sample_terrain(
-        &mut g, c, st.pos.x, st.pos.z, st.pos.y.floor() as i32, settings::ZOOM.get(), facing,
-        settings::CAVE_DEPTH.get() as i32, settings::CAVE_MODE.get(), 8,
+        &mut g,
+        c,
+        st.pos.x,
+        st.pos.z,
+        st.pos.y.floor() as i32,
+        settings::ZOOM.get(),
+        facing,
+        settings::CAVE_DEPTH.get() as i32,
+        settings::CAVE_MODE.get(),
+        8,
     );
     shade_terrain(&mut g, circle, daylight(c));
     chunk_lines(&mut g);
@@ -562,8 +649,16 @@ pub fn build_big_map(c: &Client) {
     let dim = weft_sdk::dimension_key(st.dim);
     let mut g = Grid::new(state::BIG_W, state::BIG_H, 0, 0, state::BIG_W, state::BIG_H);
     sample_terrain(
-        &mut g, c, st.pos.x, st.pos.z, st.pos.y.floor() as i32, settings::BIG_ZOOM.get(), 0.0,
-        settings::CAVE_DEPTH.get() as i32, settings::CAVE_MODE.get(), 24,
+        &mut g,
+        c,
+        st.pos.x,
+        st.pos.z,
+        st.pos.y.floor() as i32,
+        settings::BIG_ZOOM.get(),
+        0.0,
+        settings::CAVE_DEPTH.get() as i32,
+        settings::CAVE_MODE.get(),
+        24,
     );
     shade_terrain(&mut g, false, daylight(c));
     chunk_lines(&mut g);

@@ -90,18 +90,14 @@ pub const P_SPR_EYE_RED: u8 = 168;
 pub const P_SPR_EYE_RED_DARK: u8 = 169;
 pub const P_SPR_GREEN_LIGHT: u8 = 170;
 
-pub const WAYPOINT_COLORS: [u8; 5] = [
-    P_WP_YELLOW,
-    P_WP_BLUE,
-    P_WP_GREEN,
-    P_WP_ORANGE,
-    P_WP_PINK,
-];
+pub const WAYPOINT_COLORS: [u8; 5] = [P_WP_YELLOW, P_WP_BLUE, P_WP_GREEN, P_WP_ORANGE, P_WP_PINK];
 
 /// GUI texture name of a palette entry.
 pub fn texture(idx: u8) -> &'static str {
     static NAMES: std::sync::LazyLock<Vec<String>> = std::sync::LazyLock::new(|| {
-        (0..256).map(|i| format!("minimap:gui/minimap/p{i:03}")).collect()
+        (0..256)
+            .map(|i| format!("minimap:gui/minimap/p{i:03}"))
+            .collect()
     });
     &NAMES[(idx as usize).min(255)]
 }
@@ -129,8 +125,7 @@ pub fn surface_base(state: u32) -> Option<u8> {
     // Thin things sit on the ground rather than being it.
     if matches!(
         path,
-        "tall_grass" | "sapling" | "torch" | "lever" | "redstone_torch" | "comparator"
-            | "repeater" | "observer" | "stone_button"
+        "tall_grass" | "sapling" | "torch" | "lever" | "redstone_torch" | "comparator" | "repeater" | "observer" | "stone_button"
     ) {
         return None;
     }
@@ -150,10 +145,9 @@ pub fn surface_base(state: u32) -> Option<u8> {
         "birch_leaves" => Some(B_LEAVES_LIGHT),
         "spruce_leaves" => Some(B_LEAVES_DARK),
         "oak_log" | "birch_log" | "spruce_log" | "bark" => Some(B_BARK),
-        "oak_planks" | "birch_planks" | "spruce_planks" | "crafting_table" | "chest"
-        | "furnace" | "woodcutter" | "ladder" | "oak_door" | "dispenser" | "piston"
-        | "piston_head" | "sticky_piston" | "sticky_piston_head" | "bed" | "beds"
-        | "helm" | "rotor" | "music_player" | "assembler" | "anchor" => Some(B_PLANKS),
+        "oak_planks" | "birch_planks" | "spruce_planks" | "crafting_table" | "chest" | "furnace" | "woodcutter" | "ladder" | "oak_door"
+        | "dispenser" | "piston" | "piston_head" | "sticky_piston" | "sticky_piston_head" | "bed" | "beds" | "helm" | "rotor"
+        | "music_player" | "assembler" | "anchor" => Some(B_PLANKS),
         "cactus" | "sugar_cane" => Some(B_LEAVES_LIGHT),
         "dandelion" | "rose" | "wheat" => Some(B_GRASS_LIGHT),
         "snow" => Some(B_SNOW),
@@ -163,8 +157,7 @@ pub fn surface_base(state: u32) -> Option<u8> {
         "obsidian" | "nether" => Some(B_NETHER),
         "wool" | "floater" => Some(B_END),
         "bricks" | "redstone_block" => Some(B_RED),
-        "coal_block" | "coal_ore" | "iron_block" | "iron_ore" | "diamond_block"
-        | "diamond_ore" => Some(B_ORE),
+        "coal_block" | "coal_ore" | "iron_block" | "iron_ore" | "diamond_block" | "diamond_ore" => Some(B_ORE),
         "gold_block" | "gold_ore" | "glowstone" => Some(B_YELLOW),
         "redstone_ore" | "redstone" | "redstone_lamp" | "golden_lamp" => Some(B_NETHER),
         "slime_block" => Some(B_MOSS),
@@ -220,7 +213,9 @@ pub fn surface_base(state: u32) -> Option<u8> {
 
     // Last resort: a stable, distinct color for every unknown block name, so
     // no block silently falls back to looking like plain terrain.
-    let h = full.bytes().fold(0u32, |a, b| a.wrapping_mul(31).wrapping_add(b as u32));
+    let h = full
+        .bytes()
+        .fold(0u32, |a, b| a.wrapping_mul(31).wrapping_add(b as u32));
     Some((h % 32) as u8)
 }
 
